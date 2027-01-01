@@ -751,7 +751,7 @@ def build_form_xiv_draft_pdf() -> None:
         card_table(
             ["Roll", "Full Name", "Email", "Phone", "Address"],
             [
-                [r, n, e, p, "" if r == PRIMARY_APPLICANT_ROLL else ZEAL_ADDRESS]
+                [r, n, e, p, ZEAL_ADDRESS]
                 for r, n, e, p in AUTHORS_PRIVATE
             ],
             [13 * mm, 39 * mm, 46 * mm, 22 * mm, 60 * mm],
@@ -837,13 +837,13 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         card_table(
             ["Roll", "Full Name", "Email", "Phone", "Address"],
             [
-                [r, n, e, p, "" if r == PRIMARY_APPLICANT_ROLL else f"{ZEAL_NAME}, Narhe, Pune 411041"]
+                [r, n, e, p, f"{ZEAL_NAME}, Narhe, Pune 411041"]
                 for r, n, e, p in AUTHORS_PRIVATE
             ],
             [13 * mm, 39 * mm, 45 * mm, 21 * mm, 62 * mm],
             styles,
             mono_cols={0, 3},
-            pad_y=3.8,
+            pad_y=3.4,
         ),
         Spacer(1, 7),
         section_heading(styles, "Copyright Filing Record", "copyright.gov.in"),

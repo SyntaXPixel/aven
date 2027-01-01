@@ -923,8 +923,21 @@ def build_form_xiv_draft_pdf() -> None:
     doc.build(story, onFirstPage=make_chrome("Form XIV", 3), onLaterPages=make_chrome("Form XIV", 3))
 
 
+def make_cover_emblem() -> Drawing:
+    """Minimal monochrome vector mark echoing src/app/icon.svg (22 x 22 mm)."""
+    d = Drawing(22 * mm, 22 * mm)
+    d.add(Rect(0, 0, 22 * mm, 22 * mm, rx=5.5 * mm, ry=5.5 * mm, fillColor=INK, strokeColor=INK))
+    d.add(Rect(9.2 * mm, 2.8 * mm, 3.6 * mm, 16.4 * mm, rx=1.1 * mm, ry=1.1 * mm, fillColor=colors.HexColor("#52525B"), strokeColor=None))
+    d.add(Rect(2.8 * mm, 9.2 * mm, 16.4 * mm, 3.6 * mm, rx=1.1 * mm, ry=1.1 * mm, fillColor=colors.HexColor("#52525B"), strokeColor=None))
+    d.add(Rect(10.4 * mm, 3.4 * mm, 1.2 * mm, 15.2 * mm, rx=0.6 * mm, ry=0.6 * mm, fillColor=WHITE, strokeColor=None))
+    d.add(Rect(3.4 * mm, 10.4 * mm, 15.2 * mm, 1.2 * mm, rx=0.6 * mm, ry=0.6 * mm, fillColor=colors.HexColor("#A1A1AA"), strokeColor=None))
+    d.add(Circle(11 * mm, 11 * mm, 3.6 * mm, fillColor=INK, strokeColor=WHITE, strokeWidth=1.0))
+    d.add(Circle(11 * mm, 11 * mm, 1.5 * mm, fillColor=WHITE, strokeColor=None))
+    return d
+
+
 # ---------------------------------------------------------------------------
-# 3. Student Submission Dossier PDF (refined M3 cards, NO Evaluation/Sign-Off)
+# 3. Student Submission Dossier PDF (dedicated formal front cover + 3 pages)
 # ---------------------------------------------------------------------------
 def build_college_submission_dossier_pdf(ml: dict) -> None:
     out_path = DOCS / "aven_College_Submission_Dossier.pdf"
@@ -935,23 +948,112 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         title="Aven Copyright Submission", author="Ajinkya Ganesh Deore",
     )
     m = ml["metrics"]
+
+    cover_owner_rows = [
+        [r, n, "Owner & Author" if r == PRIMARY_APPLICANT_ROLL else "Collaborator"]
+        for r, n, _, _ in AUTHORS_PRIVATE
+    ]
+
     story = [
-        # ---------------- PAGE 1: Cover, Team & Filing Record ----------------
+        # ---------------- PAGE 1: Dedicated Formal Front Cover ----------------
+        Spacer(1, 8),
+        info_card([
+            Paragraph(
+                f"<b>{escape(ZEAL_NAME.upper())}</b>",
+                ParagraphStyle("cv_inst", fontName="Helvetica-Bold", fontSize=9.2, leading=12.5, textColor=INK, alignment=1),
+            ),
+            Paragraph(
+                f"{escape(ZEAL_DEPT)}<br/>"
+                "<font size='7.2' color='#71717A'>Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041, Maharashtra, India</font>",
+                ParagraphStyle("cv_dept", fontName="Helvetica", fontSize=8.0, leading=12, textColor=MUTED, alignment=1),
+            ),
+        ], pad_x=12, pad_y=11, bg=SURFACE),
+
+        Spacer(1, 30),
+        Table(
+            [[make_cover_emblem()]],
+            colWidths=[CONTENT_W],
+            style=TableStyle([
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 0),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]),
+        ),
+        Paragraph(
+            "PATENT LAW FOR ENGINEERS &amp; SCIENTISTS  ·  CIE-II, ACTIVITY 3",
+            ParagraphStyle("cv_ov", fontName="Helvetica-Bold", fontSize=7.4, leading=10, textColor=LIGHT, alignment=1, spaceAfter=6),
+        ),
+        Paragraph(
+            TITLE,
+            ParagraphStyle("cv_title", fontName="Helvetica-Bold", fontSize=46, leading=50, textColor=INK, alignment=1, spaceAfter=6),
+        ),
+        Paragraph(
+            "Emergency Traffic Corridor<br/>&amp; Transaction Locking Engine",
+            ParagraphStyle("cv_sub", fontName="Helvetica", fontSize=14.5, leading=20, textColor=MUTED, alignment=1, spaceAfter=14),
+        ),
+        Table(
+            [[Paragraph(
+                "<b>COPYRIGHT FILING DOSSIER  ·  LITERARY WORK (COMPUTER SOFTWARE)</b>",
+                ParagraphStyle("cv_pill", fontName="Helvetica-Bold", fontSize=6.8, leading=9, textColor=WHITE, alignment=1),
+            )]],
+            colWidths=[116 * mm],
+            hAlign="CENTER",
+            style=TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), INK),
+                ("ROUNDEDCORNERS", [10, 10, 10, 10]),
+                ("TOPPADDING", (0, 0), (-1, -1), 5.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5.5),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+            ]),
+        ),
+
+        Spacer(1, 32),
+        section_heading(styles, "Submitted By", "1 Owner + 5 Collaborators"),
+        card_table(
+            ["Roll", "Name", "Role"],
+            cover_owner_rows,
+            [24 * mm, 108 * mm, 48 * mm],
+            styles,
+            mono_cols={0},
+            bold_cols={1},
+            pad_y=6.0,
+        ),
+
+        Spacer(1, 14),
+        kpi_cards(styles, [
+            ("2027", "Year of filing"),
+            ("Published", "Status (India)"),
+            ("2,884", "Core engine lines"),
+            ("97", "SignalMLP params"),
+        ]),
+        Spacer(1, 10),
+        info_card([
+            Paragraph(
+                "<b>Repository:</b> https://github.com/SyntaXPixel/aven &nbsp;&nbsp;·&nbsp;&nbsp; "
+                "<b>Portal:</b> https://copyright.gov.in/ &nbsp;&nbsp;·&nbsp;&nbsp; "
+                f"<b>Date:</b> {TODAY}",
+                ParagraphStyle("cv_foot", fontName="Helvetica", fontSize=7.1, leading=10, textColor=MUTED, alignment=1),
+            ),
+        ], pad_x=10, pad_y=7.5, bg=SURFACE_ALT),
+
+        # ---------------- PAGE 2: Team Details & Filing Record ----------------
+        PageBreak(),
         hero_card(
             styles,
             f"{ZEAL_NAME}  ·  Dept. of AIML",
-            TITLE,
-            SUBTITLE,
-            "PATENT LAW CIE-II, ACTIVITY 3  ·  COPYRIGHT SUBMISSION  ·  2027",
+            "Filing Record & Team",
+            FULL_TITLE,
+            "PATENT LAW CIE-II, ACTIVITY 3  ·  FORM XIV SUMMARY  ·  2027",
         ),
-        Spacer(1, 6),
+        Spacer(1, 8),
         kpi_cards(styles, [
             ("2,884", "Core engine lines"),
             ("97", "SignalMLP params"),
             ("1.223 s", "Test MAE (R² 0.950)"),
             ("85.6%", "Best route speedup"),
         ]),
-        Spacer(1, 7),
+        Spacer(1, 9),
         section_heading(styles, "Project Team", "1 Owner + 5 Collaborators"),
         card_table(
             ["Roll", "Full Name", "Role", "Email / Phone", "Address"],
@@ -968,9 +1070,9 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             [13 * mm, 36 * mm, 24 * mm, 47 * mm, 60 * mm],
             styles,
             mono_cols={0},
-            pad_y=3.4,
+            pad_y=3.8,
         ),
-        Spacer(1, 7),
+        Spacer(1, 9),
         section_heading(styles, "Copyright Filing Record", "copyright.gov.in"),
         card_table(
             ["Field", "Details"],
@@ -980,18 +1082,18 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
                 ["Category", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
                 ["Applicant / Sole Owner", OWNER_NAME],
                 ["Source Repository", "github.com/SyntaXPixel/aven"],
+                ["Publication Status", "Published — 2027, India (Publisher: Ajinkya Ganesh Deore)"],
                 ["Official Diary Number", ""],
                 ["Date of Filing", ""],
                 ["Acknowledgement No.", ""],
                 ["Fee Receipt / Amount", ""],
-                ["Publication Status", "[  ] Unpublished        [  ] Published"],
             ],
             [46 * mm, 134 * mm],
             styles,
             bold_cols={0},
-            pad_y=4.5,
+            pad_y=5.4,
         ),
-        Spacer(1, 7),
+        Spacer(1, 9),
         section_heading(styles, "Enclosed Documents"),
         info_card([
             Table(
@@ -1009,9 +1111,9 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
                     ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
                 ]),
             ),
-        ], pad_x=10, pad_y=8, bg=SURFACE),
+        ], pad_x=10, pad_y=9, bg=SURFACE),
 
-        # ---------------- PAGE 2: Overview, Architecture & Core Modules ----------------
+        # ---------------- PAGE 3: Overview, Architecture & Core Modules ----------------
         PageBreak(),
         section_heading(styles, "Project Overview", "Core Engine + Test Interface"),
         info_card([
@@ -1064,7 +1166,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             ("Preemption", "Calm 2-phase cycles (10–24 s GREEN, 3.0 s AMBER, 1.2 s ALL_RED). Locked intersections hold armed until ETA <= queue-scaled lead time before firing OVERRIDE_GREEN."),
         ]),
 
-        # ---------------- PAGE 3: Model, Benchmarks & Build Summary ----------------
+        # ---------------- PAGE 4: Model, Benchmarks & Build Summary ----------------
         PageBreak(),
         section_heading(styles, "Adaptive Signal Model", "aven-SignalMLP-v1  ·  97 Parameters"),
         card_table(
@@ -1134,7 +1236,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         ),
     ]
 
-    doc.build(story, onFirstPage=make_chrome("Copyright Submission", 3), onLaterPages=make_chrome("Copyright Submission", 3))
+    doc.build(story, onFirstPage=make_chrome("Copyright Submission", 4), onLaterPages=make_chrome("Copyright Submission", 4))
 
 
 def main() -> None:

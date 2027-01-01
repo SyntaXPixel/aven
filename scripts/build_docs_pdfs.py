@@ -739,7 +739,7 @@ def build_form_xiv_draft_pdf() -> None:
             ["Clause", "Statutory Statement / Portal Entry"],
             [
                 ["1", "I also send herewith duly completed the Statement of Further Particulars relating to the work (Page 2)."],
-                ["2", "Rule 70 Party Notices (Copyright Rules, 2013): None required — Ajinkya Ganesh Deore (TA30) applies as sole owner and applicant. Signed Collaborator No Objection Certificate is enclosed on Page 3."],
+                ["2", f"Rule 70 Party Notices (Copyright Rules, 2013): Dispatched on {TODAY} to the 5 project collaborators listed on Page 3 (Ajinkya Ganesh Deore applies as sole owner and applicant). Signed Collaborator No Objection Certificate is enclosed on Page 3."],
                 ["3", f"Communication Address:\nAjinkya Ganesh Deore\n{ZEAL_ADDRESS}\nDistrict: Pune  ·  State: Maharashtra  ·  Country: India  ·  Nationality: Indian\nMobile: {owner[3]}  ·  Email: {owner[2]}"],
                 ["4", "I hereby declare that to the best of my knowledge and belief, no person, other than to whom a notice has been sent as per paragraph 2 above, has any claim or interest or dispute to my copyright of this work or its use by me."],
                 ["5", "I hereby verify that the particulars given in this Form and the Statement of Particulars and Statement of Further Particulars are true to the best of my knowledge, belief, and information, and nothing has been concealed therefrom."],

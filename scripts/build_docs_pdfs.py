@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026-2027 aven Authors. All rights reserved.
+# Copyright (c) 2026-2027 Ajinkya Ganesh Deore. All rights reserved.
 # Licensed under the terms in the repository LICENSE file.
 """
 Generates three refined, card-framed monochrome Material 3 PDFs for Aven:
@@ -66,7 +66,8 @@ ZEAL_NAME = "Zeal College of Engineering & Research, Pune"
 ZEAL_DEPT = "Department of Artificial Intelligence & Machine Learning"
 ZEAL_ADDRESS = "Zeal College of Engineering & Research, Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041"
 PRIMARY_APPLICANT_ROLL = "TA30"
-COPYRIGHT = "Copyright (c) 2026-2027 Aven Authors"
+OWNER_NAME = "Ajinkya Ganesh Deore (TA30)"
+COPYRIGHT = "Copyright (c) 2026-2027 Ajinkya Ganesh Deore"
 TODAY = date.today().strftime("%d %B %Y")
 MARGIN = 15 * mm
 CONTENT_W = A4[0] - 2 * MARGIN  # 180 mm
@@ -546,6 +547,7 @@ def build_source_deposit_pdf() -> tuple[int, int, int]:
     rows_meta = [
         ("Title", FULL_TITLE),
         ("Institution", f"{ZEAL_NAME} (Dept. of AIML)"),
+        ("Owner", OWNER_NAME),
         ("Category", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"),
         ("Format", mode_desc),
         ("Scope", "Core headless engine and ML trainer (no redactions)"),
@@ -696,7 +698,7 @@ def build_form_xiv_draft_pdf() -> None:
     doc = SimpleDocTemplate(
         str(out_path), pagesize=A4,
         leftMargin=MARGIN, rightMargin=MARGIN, topMargin=16 * mm, bottomMargin=16 * mm,
-        title="Aven Form XIV", author="Aven Authors",
+        title="Aven Form XIV", author="Ajinkya Ganesh Deore",
     )
 
     story = [
@@ -712,15 +714,15 @@ def build_form_xiv_draft_pdf() -> None:
         card_table(
             ["Item", "Field", "Entry"],
             [
-                ["1", "Applicant", "Ajinkya Ganesh Deore (TA30)"],
-                ["2", "Nature of Interest", "Author / Joint Owner (filing on behalf of all 6 authors)"],
+                ["1", "Applicant", OWNER_NAME],
+                ["2", "Nature of Interest", "Sole Owner & Author"],
                 ["3", "Class of Work", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
                 ["4", "Title of Work", FULL_TITLE],
                 ["5", "Language", "TypeScript, Python"],
                 ["6", "Authors", "6 joint authors listed on Page 2 (Nationality: Indian)"],
                 ["7", "Publication Status", "[  ] Unpublished        [  ] Published — 2027, India"],
                 ["8", "Institution", f"{ZEAL_NAME}, Narhe, Pune 411041"],
-                ["9", "Owners / Assignees", "Joint Authors (covered by attached Co-Author NOC)"],
+                ["9", "Owner", f"{OWNER_NAME} — Sole Owner (with Co-Author NOC)"],
                 ["10", "Deposit Attached", "aven_Source_Code_Deposit.pdf (Pages 1–10 & 36–45 unredacted)"],
             ],
             [14 * mm, 38 * mm, 128 * mm],
@@ -761,10 +763,10 @@ def build_form_xiv_draft_pdf() -> None:
         section_heading(styles, "Declaration & Co-Author No Objection Certificate"),
         info_card([
             Paragraph(
-                f"We, the undersigned joint authors, declare that the particulars stated above for "
-                f"<b>{escape(FULL_TITLE)}</b> are true, that the deposited source code is original and cleared "
-                "for copyright registration, and that we have no objection to this application being filed on "
-                "behalf of all authors.",
+                f"We, the undersigned authors, declare that the particulars stated above for "
+                f"<b>{escape(FULL_TITLE)}</b> are true and that the deposited source code is original. "
+                f"The co-authors confirm they have no objection to <b>{escape(OWNER_NAME)}</b> being "
+                "registered as the <b>sole owner and applicant</b> for this work.",
                 styles["body"],
             ),
         ], pad_x=11, pad_y=9, bg=SURFACE),
@@ -810,7 +812,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
     doc = SimpleDocTemplate(
         str(out_path), pagesize=A4,
         leftMargin=MARGIN, rightMargin=MARGIN, topMargin=16 * mm, bottomMargin=16 * mm,
-        title="Aven Copyright Submission", author="Aven Authors",
+        title="Aven Copyright Submission", author="Ajinkya Ganesh Deore",
     )
     m = ml["metrics"]
 
@@ -851,7 +853,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
                 ["Institution", f"{ZEAL_NAME}, Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041"],
                 ["Title of Work", FULL_TITLE],
                 ["Category", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
-                ["Applicant", "Ajinkya Ganesh Deore (TA30)"],
+                ["Applicant / Sole Owner", OWNER_NAME],
                 ["Source Repository", "github.com/SyntaXPixel/aven"],
                 ["Official Diary Number", ""],
                 ["Date of Filing", ""],

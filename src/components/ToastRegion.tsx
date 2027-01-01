@@ -1,4 +1,4 @@
-// Copyright (c) 2026-2027 aven Authors. All rights reserved.
+// Copyright (c) 2026-2027 Ajinkya Ganesh Deore. All rights reserved.
 // Licensed under the terms in the repository LICENSE file.
 
 'use client';

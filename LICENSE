@@ -1,20 +1,22 @@
-Copyright (c) 2026-2027 aven Authors:
-  - Ajinkya Ganesh Deore (TA30)
-  - Shivasai Shankar Ametwar (TA02)
-  - Pratik Maruti Dalvi (TA28)
-  - Sarvesh Ramesh Jadhav (TA62)
-  - Kartik Rajesh Adkar (TA01)
-  - Divesh Ramesh Chawre (TA22)
+Copyright (c) 2026-2027 Ajinkya Ganesh Deore (TA30)
 All rights reserved.
 
 This software and its associated documentation files (the "Software"), including
 all source code, simulation algorithms, ML training pipeline, model weights,
 visual assets, icons, layout design, and documentation in this repository, are
-the exclusive property of the copyright holders listed above.
+owned exclusively by the copyright holder listed above.
+
+Contributing Authors (ZCOER, Pune — Dept. of AIML):
+  - Ajinkya Ganesh Deore (TA30) — Owner & Author
+  - Kartik Rajesh Adkar (TA01) — Co-Author
+  - Shivasai Shankar Ametwar (TA02) — Co-Author
+  - Divesh Ramesh Chawre (TA22) — Co-Author
+  - Pratik Maruti Dalvi (TA28) — Co-Author
+  - Sarvesh Ramesh Jadhav (TA62) — Co-Author
 
 No permission is granted to copy, modify, publish, distribute, sublicense,
 create derivative works from, or sell copies of the Software, in whole or in
-part, without prior written permission from the copyright holders, except as
+part, without prior written permission from the copyright holder, except as
 expressly permitted by applicable law.
 
 Third-party open-source packages and web fonts referenced in package.json and

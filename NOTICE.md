@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-**aven** is original software copyrighted by the aven Authors (see [`LICENSE`](LICENSE)).
+**aven** is original software owned by Ajinkya Ganesh Deore (see [`LICENSE`](LICENSE)).
 The project does **not** copy or redistribute third-party source code in `src/`, `ml/`,
 or `tests/`. Runtime and build dependencies declared in [`package.json`](package.json)
 remain under their respective open-source licenses:

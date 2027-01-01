@@ -1,4 +1,4 @@
-// Copyright (c) 2026-2027 aven Authors. All rights reserved.
+// Copyright (c) 2026-2027 Ajinkya Ganesh Deore. All rights reserved.
 // Licensed under the terms in the repository LICENSE file.
 
 'use client';
@@ -1044,7 +1044,7 @@ export default function Dashboard() {
               </button>
             </h2>
             <span className="text-[10.5px] font-medium text-[#74777f]">
-              aven · © 2026–2027 aven Authors
+              Aven · © 2026–2027 Ajinkya Ganesh Deore
             </span>
           </div>
 

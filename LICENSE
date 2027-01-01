@@ -1,0 +1,25 @@
+Copyright (c) 2026-2027 aven Authors:
+  - Ajinkya Ganesh Deore (TA30)
+  - Shivasai Shankar Ametwar (TA02)
+  - Pratik Maruti Dalvi (TA28)
+  - Sarvesh Ramesh Jadhav (TA62)
+  - Kartik Rajesh Adkar (TA01)
+  - Divesh Ramesh Chawre (TA22)
+All rights reserved.
+
+This software and its associated documentation files (the "Software"), including
+all source code, simulation algorithms, ML training pipeline, model weights,
+visual assets, icons, layout design, and documentation in this repository, are
+the exclusive property of the copyright holders listed above.
+
+No permission is granted to copy, modify, publish, distribute, sublicense,
+create derivative works from, or sell copies of the Software, in whole or in
+part, without prior written permission from the copyright holders, except as
+expressly permitted by applicable law.
+
+Third-party open-source packages and web fonts referenced in package.json and
+package-lock.json remain governed by their respective licenses; see NOTICE.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.

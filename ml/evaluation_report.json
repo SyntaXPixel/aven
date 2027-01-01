@@ -1,0 +1,84 @@
+{
+  "modelName": "aven-SignalMLP-v1",
+  "architecture": "MLP 6 -> 12 (tanh) -> 1 (linear, clamped 6-28s)",
+  "parameterCount": 97,
+  "seed": 42,
+  "trainingSamples": 2520,
+  "validationSamples": 540,
+  "testSamples": 540,
+  "featureNames": [
+    "targetQueue",
+    "crossQueueTotal",
+    "crossQueueMax",
+    "waitAgeSec",
+    "isAvenue",
+    "arrivalRateProxy"
+  ],
+  "metrics": {
+    "oracle_delay_veh_sec": 1260.75,
+    "fixed_15s": {
+      "mae_sec": 8.563,
+      "rmse_sec": 9.544,
+      "r2": -0.4952,
+      "mean_cumulative_delay_veh_sec": 1345.23
+    },
+    "rule_based": {
+      "mae_sec": 6.211,
+      "rmse_sec": 8.26,
+      "r2": -0.1198,
+      "mean_cumulative_delay_veh_sec": 1294.46
+    },
+    "ml_adaptive": {
+      "mae_sec": 1.223,
+      "rmse_sec": 1.74,
+      "r2": 0.9503,
+      "mean_cumulative_delay_veh_sec": 1264.39
+    },
+    "delay_reduction_vs_rule_pct": 2.32,
+    "delay_reduction_vs_fixed_pct": 6.01
+  },
+  "trainingHistory": [
+    {
+      "epoch": 1.0,
+      "train_mae": 6.684788839012392,
+      "train_rmse": 7.709413027674526,
+      "val_rmse": 7.576522294829909
+    },
+    {
+      "epoch": 50.0,
+      "train_mae": 3.78796638714242,
+      "train_rmse": 4.924651075762429,
+      "val_rmse": 4.893518316684528
+    },
+    {
+      "epoch": 150.0,
+      "train_mae": 2.299747170672729,
+      "train_rmse": 3.038104091148623,
+      "val_rmse": 3.0095778820657904
+    },
+    {
+      "epoch": 300.0,
+      "train_mae": 1.9008820063060017,
+      "train_rmse": 2.4534943965387255,
+      "val_rmse": 2.5216990897725773
+    },
+    {
+      "epoch": 500.0,
+      "train_mae": 1.7492365651436037,
+      "train_rmse": 2.2702873404936423,
+      "val_rmse": 2.3455928314703636
+    },
+    {
+      "epoch": 700.0,
+      "train_mae": 1.6301273921086812,
+      "train_rmse": 2.117371684232878,
+      "val_rmse": 2.1342492192615388
+    },
+    {
+      "epoch": 900.0,
+      "train_mae": 1.4189802844206887,
+      "train_rmse": 1.87321277390739,
+      "val_rmse": 1.8548947116467775
+    }
+  ]
+}

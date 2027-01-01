@@ -692,64 +692,156 @@ def build_source_deposit_pdf() -> tuple[int, int, int]:
 
 
 # ---------------------------------------------------------------------------
-# 2. Form XIV & Co-Author Declaration PDF (framed M3 cards, 2 pages)
+# 2. Detailed Form XIV, SoP (14 items), SoFP & Collaborator NOC (3 pages)
 # ---------------------------------------------------------------------------
 def build_form_xiv_draft_pdf() -> None:
     out_path = DOCS / "aven_Form_XIV_Draft.pdf"
     styles = make_styles()
     doc = SimpleDocTemplate(
         str(out_path), pagesize=A4,
-        leftMargin=MARGIN, rightMargin=MARGIN, topMargin=16 * mm, bottomMargin=16 * mm,
+        leftMargin=MARGIN, rightMargin=MARGIN, topMargin=15.5 * mm, bottomMargin=15.5 * mm,
         title="Aven Form XIV", author="Ajinkya Ganesh Deore",
     )
 
+    owner = next(
+        (row for row in AUTHORS_PRIVATE if row[0] == PRIMARY_APPLICANT_ROLL),
+        (PRIMARY_APPLICANT_ROLL, "Ajinkya Ganesh Deore", "[EMAIL]", "[MOBILE]"),
+    )
     story = [
+        # ---------------- PAGE 1: Form XIV (Mirrors copyright.gov.in) ----------------
         hero_card(
             styles,
             f"{ZEAL_NAME}  ·  Dept. of AIML",
             "Form XIV",
             FULL_TITLE,
-            "INDIA COPYRIGHT OFFICE  ·  STATEMENT OF PARTICULARS  ·  COLLABORATOR NOC",
+            "APPLICATION FOR REGISTRATION OF COPYRIGHT  ·  SECTION 45, COPYRIGHT ACT, 1957",
         ),
-        Spacer(1, 10),
-        section_heading(styles, "Statement of Particulars", "Copyright Rules, 2013"),
+        Spacer(1, 9),
+        info_card([
+            Paragraph(
+                "To,<br/>"
+                "<b>The Registrar of Copyrights,</b> Copyright Office, DPIIT, Ministry of Commerce and Industry,<br/>"
+                "Bouddhik Sampada Bhawan, Plot No. 32, Sector 14, Dwarka, New Delhi – 110078.",
+                styles["body"],
+            ),
+            Spacer(1, 5),
+            Paragraph(
+                "Sir,<br/>"
+                "In accordance with Section 45 of the Copyright Act, 1957 (14 of 1957), I hereby apply for registration "
+                "of copyright and request that entries may be made in the Register of Copyrights as per the enclosed "
+                "Statement of Particulars.",
+                styles["body"],
+            ),
+        ], pad_x=11, pad_y=9, bg=SURFACE_ALT),
+        Spacer(1, 9),
+        section_heading(styles, "Form XIV Declarations", "Matched to copyright.gov.in"),
         card_table(
-            ["Item", "Field", "Entry"],
+            ["Clause", "Statutory Statement / Portal Entry"],
             [
-                ["1", "Applicant", OWNER_NAME],
-                ["2", "Nature of Interest", "Sole Owner & Author"],
-                ["3", "Class of Work", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
-                ["4", "Title of Work", FULL_TITLE],
-                ["5", "Language", "TypeScript, Python"],
-                ["6", "Team / Collaborators", "Ajinkya Ganesh Deore (Author) + 5 collaborators listed on Page 2"],
-                ["7", "Publication Status", "[  ] Unpublished        [  ] Published — 2027, India"],
-                ["8", "Institution", f"{ZEAL_NAME}, Narhe, Pune 411041"],
-                ["9", "Owner", f"{OWNER_NAME} — Sole Owner (with Collaborator NOC)"],
-                ["10", "Deposit Attached", "aven_Source_Code_Deposit.pdf (Pages 1–10 & 36–45 unredacted)"],
+                ["1", "I also send herewith duly completed the Statement of Further Particulars relating to the work (Page 2)."],
+                ["2", "Rule 70 Party Notices (Copyright Rules, 2013): None required — Ajinkya Ganesh Deore (TA30) applies as sole owner and applicant. Signed Collaborator No Objection Certificate is enclosed on Page 3."],
+                ["3", f"Communication Address:\nAjinkya Ganesh Deore\n{ZEAL_ADDRESS}\nDistrict: Pune  ·  State: Maharashtra  ·  Country: India  ·  Nationality: Indian\nMobile: {owner[3]}  ·  Email: {owner[2]}"],
+                ["4", "I hereby declare that to the best of my knowledge and belief, no person, other than to whom a notice has been sent as per paragraph 2 above, has any claim or interest or dispute to my copyright of this work or its use by me."],
+                ["5", "I hereby verify that the particulars given in this Form and the Statement of Particulars and Statement of Further Particulars are true to the best of my knowledge, belief, and information, and nothing has been concealed therefrom."],
             ],
-            [14 * mm, 38 * mm, 128 * mm],
+            [16 * mm, 164 * mm],
+            styles,
+            mono_cols={0},
+            pad_y=7.0,
+        ),
+        Spacer(1, 9),
+        section_heading(styles, "Applicant Details & Verification"),
+        info_card([
+            Table(
+                [[
+                    Paragraph(
+                        f"<b>Applicant &amp; Sole Owner:</b> {escape(OWNER_NAME)}<br/>"
+                        f"<b>Institution:</b> {escape(ZEAL_NAME)} ({escape(ZEAL_DEPT)})<br/>"
+                        "<b>Statutory Fee (Literary / Software):</b> INR 500<br/>"
+                        "<b>Source Deposit:</b> aven_Source_Code_Deposit.pdf",
+                        styles["td"],
+                    ),
+                    Paragraph(
+                        "<b>Place:</b> Pune<br/>"
+                        f"<b>Date:</b> {TODAY}<br/><br/>"
+                        "<font size='6.8' color='#71717A'>Applicant Signature: _________________________</font>",
+                        styles["td"],
+                    ),
+                ]],
+                colWidths=[106 * mm, 64 * mm],
+                style=TableStyle([
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                ]),
+            ),
+        ], pad_x=11, pad_y=10, bg=SURFACE),
+        Spacer(1, 8),
+        section_heading(styles, "Portal Upload & Reference Checklist"),
+        card_table(
+            ["Item", "Document / Reference", "Status"],
+            [
+                ["1", "Form XIV + Statement of Particulars + Statement of Further Particulars (online portal)", "[  ] Submitted"],
+                ["2", "aven_Source_Code_Deposit.pdf — Pages 1–10 & 36–45 of 45 (unredacted, 8 core files, 2,884 lines)", "[  ] Uploaded"],
+                ["3", "Signed Declaration & Collaborator NOC (Page 3 scanned to PDF)", "[  ] Uploaded"],
+                ["4", "Payment Gateway Fee Receipt + Acknowledgement Slip + Official Diary Number", "[  ] Saved"],
+            ],
+            [14 * mm, 134 * mm, 32 * mm],
+            styles,
+            mono_cols={0, 2},
+            pad_y=5.6,
+        ),
+
+        # ---------------- PAGE 2: Complete SoP (14 items) & SoFP ----------------
+        PageBreak(),
+        section_heading(styles, "Statement of Particulars", "Copyright Rules, 2013  ·  Items 1–14"),
+        card_table(
+            ["#", "Statutory Particular", "Entry"],
+            [
+                ["1", "Registration Number (if any)", "N/A (Fresh copyright registration application)"],
+                ["2", "Applicant Name, Address & Nationality", f"Ajinkya Ganesh Deore (TA30)\n{ZEAL_ADDRESS}\nNationality: Indian"],
+                ["3", "Nature of Applicant's Interest", "Sole Owner & Author"],
+                ["4", "Class & Description of Work", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957). Interface-agnostic emergency traffic corridor scheduling, DBMS transaction-locking, calm 2-phase signal control, ETA-gated preemption, and 97-parameter adaptive MLP controller."],
+                ["5", "Title of the Work", FULL_TITLE],
+                ["6", "Language of the Work", "TypeScript, Python (source code deposit)"],
+                ["7", "Author Name, Address & Nationality", f"Ajinkya Ganesh Deore (TA30)\n{ZEAL_ADDRESS}\nNationality: Indian (5 project collaborators listed on Page 3)"],
+                ["8", "Published or Unpublished", "[  ] Unpublished        [  ] Published"],
+                ["9", "Year, Country & Publisher (if published)", "2027, India  ·  Publisher: Ajinkya Ganesh Deore (github.com/SyntaXPixel/aven) — mark N/A if filed as Unpublished"],
+                ["10", "Subsequent Publications", "N/A"],
+                ["11", "Owner(s) of Rights", f"{OWNER_NAME} — Sole Owner (with signed Collaborator NOC enclosed on Page 3)"],
+                ["12", "Person(s) Authorized to Assign / License", OWNER_NAME],
+                ["13", "Artistic Work / Trade Marks Check", "N/A (Literary Work — Computer Software)"],
+                ["14", "Work Deposit Attached", "aven_Source_Code_Deposit.pdf — first 10 and last 10 unredacted pages (pp. 1–10 & 36–45 of 45) covering 8 core engine & ML files (2,884 lines)"],
+            ],
+            [11 * mm, 53 * mm, 116 * mm],
             styles,
             mono_cols={0},
             bold_cols={1},
-            pad_y=7.0,
+            pad_y=4.8,
         ),
-        Spacer(1, 12),
-        section_heading(styles, "Statement of Further Particulars"),
+        Spacer(1, 9),
+        section_heading(styles, "Statement of Further Particulars", "Literary / Computer Software"),
         card_table(
-            ["Item", "Declaration", "Response"],
+            ["Item", "Declaration Question", "Response"],
             [
-                ["(a)", "Is the work an original work?", "Yes"],
-                ["(b)", "Is it a translation or adaptation?", "No"],
-                ["(c)", "Are third-party libraries or fonts claimed?", "No (excluded per NOTICE.md)"],
+                ["(1)(a)", "Is the work to be registered original?", "Yes"],
+                ["(1)(b)", "Is it a translation of a work in the public domain?", "No"],
+                ["(1)(c)", "Is it a translation of a work in which copyright subsists?", "No"],
+                ["(1)(d)", "Is it an adaptation of a work in the public domain?", "No"],
+                ["(1)(e)", "Is it an adaptation of a work in which copyright subsists?", "No"],
+                ["(2)", "Remarks & Third-Party Exclusions", "All third-party libraries and web fonts are excluded per NOTICE.md (Next.js, React, Tailwind CSS, TypeScript, ESLint, NumPy, ReportLab, Plus Jakarta Sans, JetBrains Mono)."],
             ],
-            [14 * mm, 76 * mm, 90 * mm],
+            [18 * mm, 76 * mm, 86 * mm],
             styles,
             mono_cols={0},
-            pad_y=6.8,
+            pad_y=5.2,
         ),
 
+        # ---------------- PAGE 3: Owner & Collaborators + Detailed NOC ----------------
         PageBreak(),
-        section_heading(styles, "Owner & Collaborators", "Nationality: Indian"),
+        section_heading(styles, "Owner & Collaborators", "Nationality: Indian  ·  1 Owner + 5 Collaborators"),
         card_table(
             ["Roll", "Full Name", "Role", "Email / Phone", "Address"],
             [
@@ -765,27 +857,38 @@ def build_form_xiv_draft_pdf() -> None:
             [13 * mm, 36 * mm, 24 * mm, 48 * mm, 59 * mm],
             styles,
             mono_cols={0},
-            pad_y=5.6,
+            pad_y=5.4,
         ),
         Spacer(1, 10),
-        section_heading(styles, "Declaration & Collaborator No Objection Certificate"),
+        section_heading(styles, "Collaborator No Objection Certificate (NOC)", "Place: Pune"),
         info_card([
             Paragraph(
-                f"We, the undersigned, declare that the particulars stated above for "
-                f"<b>{escape(FULL_TITLE)}</b> are true and that the deposited source code is original. "
-                f"The collaborators confirm they have no objection to <b>{escape(OWNER_NAME)}</b> being "
-                "registered as the <b>sole owner and applicant</b> for this work.",
+                f"We, the undersigned team members of <b>{escape(ZEAL_NAME)}</b> ({escape(ZEAL_DEPT)}), "
+                f"hereby declare in respect of the software work titled <b>\"{escape(FULL_TITLE)}\"</b> "
+                "(source code deposit: <i>aven_Source_Code_Deposit.pdf</i>, 8 core engine &amp; ML files, 2,884 lines) that:",
+                styles["body"],
+            ),
+            Spacer(1, 4),
+            Paragraph(
+                "1. The deposited source code is original work cleared for copyright registration, and no third-party "
+                "proprietary or copyleft code has been copied into the core engine.<br/>"
+                f"2. Each collaborator unconditionally grants <b>no objection</b> to <b>{escape(OWNER_NAME)}</b> "
+                "filing Form XIV and being registered as the <b>sole owner, applicant, and copyright holder</b> "
+                "of the work in the Register of Copyrights.<br/>"
+                "3. This certificate is executed voluntarily by all signatories present together at Pune.",
                 styles["body"],
             ),
         ], pad_x=11, pad_y=9, bg=SURFACE),
-        Spacer(1, 10),
+        Spacer(1, 9),
         Table(
             [
                 [
                     Paragraph(
                         f"<b>{escape(AUTHORS_PRIVATE[i][1])}</b><br/>"
-                        f"<font size='6.9' color='#52525B'>{AUTHORS_PRIVATE[i][0]}  ·  {AUTHORS_PRIVATE[i][3]}</font><br/><br/><br/>"
-                        "<font size='6.6' color='#71717A'>Signature &amp; Date</font>",
+                        f"<font size='6.8' color='#52525B'>{AUTHORS_PRIVATE[i][0]}  ·  "
+                        f"{'Owner &amp; Author' if AUTHORS_PRIVATE[i][0] == PRIMARY_APPLICANT_ROLL else 'Collaborator'}  ·  "
+                        f"{AUTHORS_PRIVATE[i][3]}</font><br/><br/><br/>"
+                        "<font size='6.6' color='#71717A'>Signature: _____________________   Date: ___/___/2027</font>",
                         styles["td"],
                     )
                     for i in (row_start, row_start + 1)
@@ -806,9 +909,18 @@ def build_form_xiv_draft_pdf() -> None:
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ]),
         ),
+        Spacer(1, 8),
+        info_card([
+            Paragraph(
+                "<b>Reference:</b> All third-party packages and fonts referenced in <i>package.json</i> and "
+                "<i>NOTICE.md</i> remain governed by their respective open-source licenses and are not claimed "
+                "under this registration. Source repository: <i>https://github.com/SyntaXPixel/aven</i>.",
+                styles["small"],
+            ),
+        ], pad_x=10, pad_y=6.5, bg=SURFACE_ALT),
     ]
 
-    doc.build(story, onFirstPage=make_chrome("Form XIV", 2), onLaterPages=make_chrome("Form XIV", 2))
+    doc.build(story, onFirstPage=make_chrome("Form XIV", 3), onLaterPages=make_chrome("Form XIV", 3))
 
 
 # ---------------------------------------------------------------------------
@@ -823,7 +935,6 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         title="Aven Copyright Submission", author="Ajinkya Ganesh Deore",
     )
     m = ml["metrics"]
-
     story = [
         # ---------------- PAGE 1: Cover, Team & Filing Record ----------------
         hero_card(
@@ -948,9 +1059,9 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         Spacer(1, 10),
         section_heading(styles, "Key Mechanisms"),
         three_card_row(styles, [
-            ("Routing", "Binary min-heap Dijkstra in O((V + E) log V) with excluded deadlocked nodes and live queue congestion penalties."),
-            ("Concurrency", "Prioritized transactions (Ambulance P1, Fire P2, Police P3) supporting SERIALIZABLE, REPEATABLE_READ, and READ_COMMITTED with rollback aging."),
-            ("Preemption", "Locked intersections hold armed until ETA falls inside queue-scaled lead time, keeping cross traffic calm and predictable."),
+            ("Routing", "Procedural Midtown grid (7 avenues, 6 streets, Broadway, 18 off-road landmarks). Binary min-heap Dijkstra in O((V + E) log V) with excluded deadlocked nodes and live queue penalties (+45 per queued vehicle)."),
+            ("Concurrency", "Prioritized write transactions (Ambulance P1, Fire P2, Police P3) supporting SERIALIZABLE (2-hop), REPEATABLE_READ (1-hop), and READ_COMMITTED with rollback aging: priority + min(rollbacks x 2, 4)."),
+            ("Preemption", "Calm 2-phase cycles (10–24 s GREEN, 3.0 s AMBER, 1.2 s ALL_RED). Locked intersections hold armed until ETA <= queue-scaled lead time before firing OVERRIDE_GREEN."),
         ]),
 
         # ---------------- PAGE 3: Model, Benchmarks & Build Summary ----------------
@@ -973,9 +1084,10 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         Spacer(1, 5),
         info_card([
             Paragraph(
-                f"Trained on 3,600 synthetic counterfactual rollouts (2,520 train / 540 val / 540 unseen test, seed 42). "
-                f"Delay change on held-out states: <b>-{m['delay_reduction_vs_rule_pct']:.2f}% vs rule baseline</b> and "
-                f"<b>-{m['delay_reduction_vs_fixed_pct']:.2f}% vs fixed 15 s</b>. Synthetic fluid-queue simulation data, not field sensors.",
+                f"Architecture: 6 → 12 (tanh) → 1 (97 parameters). Features: target queue, cross-queue total, cross-queue max, wait age, avenue flag, smoothed arrival rate. "
+                f"Trained on 3,600 synthetic counterfactual 60 s rollouts (2,520 train / 540 val / 540 test, seed 42). "
+                f"Held-out delay change: <b>-{m['delay_reduction_vs_rule_pct']:.2f}% vs rule</b>, "
+                f"<b>-{m['delay_reduction_vs_fixed_pct']:.2f}% vs fixed 15 s</b>. Synthetic fluid-queue data, not field sensors.",
                 styles["small"],
             ),
         ], pad_x=10, pad_y=6.5, bg=SURFACE),

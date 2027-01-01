@@ -84,11 +84,11 @@ python3 ml/train_signal_model.py
 Copyright (c) 2026-2027 **Ajinkya Ganesh Deore** (`TA30`) — Sole Owner & Copyright Holder.
 All rights reserved. See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md).
 
-Contributing Authors:
+Owner & Collaborators:
 
 - Ajinkya Ganesh Deore (`TA30`) — Owner & Author
-- Kartik Rajesh Adkar (`TA01`) — Co-Author
-- Shivasai Shankar Ametwar (`TA02`) — Co-Author
-- Divesh Ramesh Chawre (`TA22`) — Co-Author
-- Pratik Maruti Dalvi (`TA28`) — Co-Author
-- Sarvesh Ramesh Jadhav (`TA62`) — Co-Author
+- Kartik Rajesh Adkar (`TA01`) — Collaborator
+- Shivasai Shankar Ametwar (`TA02`) — Collaborator
+- Divesh Ramesh Chawre (`TA22`) — Collaborator
+- Pratik Maruti Dalvi (`TA28`) — Collaborator
+- Sarvesh Ramesh Jadhav (`TA62`) — Collaborator

@@ -312,7 +312,8 @@ def card_table(
                 st = styles["td_bold"]
             else:
                 st = styles["td"]
-            cells.append(Paragraph(escape(val), st))
+            html_val = "<br/>".join(escape(part) for part in str(val).splitlines()) or ""
+            cells.append(Paragraph(html_val, st))
         data.append(cells)
 
     tbl = Table(data, colWidths=col_widths, repeatRows=1)
@@ -606,14 +607,14 @@ def build_source_deposit_pdf() -> tuple[int, int, int]:
         c.drawRightString(w - MARGIN - 4 * mm, ry, str(count))
         ry -= 6.5 * mm
 
-    # Authors card
+    # Authors / collaborators card
     y = y - idx_h - 10 * mm
     c.setStrokeColor(INK)
     c.setLineWidth(2.4)
     c.line(MARGIN, y + 3.5 * mm, MARGIN, y - 0.5 * mm)
     c.setFillColor(INK)
     c.setFont("Helvetica-Bold", 8.6)
-    c.drawString(MARGIN + 3.2 * mm, y, "Authors")
+    c.drawString(MARGIN + 3.2 * mm, y, "Owner & Collaborators")
     y -= 4 * mm
     auth_h = 22 * mm
     c.setFillColor(SURFACE_ALT)
@@ -628,8 +629,9 @@ def build_source_deposit_pdf() -> tuple[int, int, int]:
             c.setFont("Courier-Bold", 7.2)
             c.drawString(ox, ry, roll)
             c.setFillColor(TEXT)
-            c.setFont("Helvetica", 7.8)
-            c.drawString(ox + 12 * mm, ry, name)
+            c.setFont("Helvetica", 7.6)
+            tag = " (Owner)" if roll == PRIMARY_APPLICANT_ROLL else " (Collaborator)"
+            c.drawString(ox + 11 * mm, ry, name + tag)
         ry -= 6.2 * mm
 
     c.setStrokeColor(BORDER_SOFT)
@@ -707,7 +709,7 @@ def build_form_xiv_draft_pdf() -> None:
             f"{ZEAL_NAME}  ·  Dept. of AIML",
             "Form XIV",
             FULL_TITLE,
-            "INDIA COPYRIGHT OFFICE  ·  STATEMENT OF PARTICULARS  ·  CO-AUTHOR NOC",
+            "INDIA COPYRIGHT OFFICE  ·  STATEMENT OF PARTICULARS  ·  COLLABORATOR NOC",
         ),
         Spacer(1, 10),
         section_heading(styles, "Statement of Particulars", "Copyright Rules, 2013"),
@@ -719,10 +721,10 @@ def build_form_xiv_draft_pdf() -> None:
                 ["3", "Class of Work", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
                 ["4", "Title of Work", FULL_TITLE],
                 ["5", "Language", "TypeScript, Python"],
-                ["6", "Authors", "6 joint authors listed on Page 2 (Nationality: Indian)"],
+                ["6", "Team / Collaborators", "Ajinkya Ganesh Deore (Author) + 5 collaborators listed on Page 2"],
                 ["7", "Publication Status", "[  ] Unpublished        [  ] Published — 2027, India"],
                 ["8", "Institution", f"{ZEAL_NAME}, Narhe, Pune 411041"],
-                ["9", "Owner", f"{OWNER_NAME} — Sole Owner (with Co-Author NOC)"],
+                ["9", "Owner", f"{OWNER_NAME} — Sole Owner (with Collaborator NOC)"],
                 ["10", "Deposit Attached", "aven_Source_Code_Deposit.pdf (Pages 1–10 & 36–45 unredacted)"],
             ],
             [14 * mm, 38 * mm, 128 * mm],
@@ -747,25 +749,31 @@ def build_form_xiv_draft_pdf() -> None:
         ),
 
         PageBreak(),
-        section_heading(styles, "Joint Authors", "Nationality: Indian"),
+        section_heading(styles, "Owner & Collaborators", "Nationality: Indian"),
         card_table(
-            ["Roll", "Full Name", "Email", "Phone", "Address"],
+            ["Roll", "Full Name", "Role", "Email / Phone", "Address"],
             [
-                [r, n, e, p, ZEAL_ADDRESS]
+                [
+                    r,
+                    n,
+                    "Owner & Author" if r == PRIMARY_APPLICANT_ROLL else "Collaborator",
+                    f"{e}\n{p}",
+                    ZEAL_ADDRESS,
+                ]
                 for r, n, e, p in AUTHORS_PRIVATE
             ],
-            [13 * mm, 39 * mm, 46 * mm, 22 * mm, 60 * mm],
+            [13 * mm, 36 * mm, 24 * mm, 48 * mm, 59 * mm],
             styles,
-            mono_cols={0, 3},
-            pad_y=7.2,
+            mono_cols={0},
+            pad_y=5.6,
         ),
-        Spacer(1, 12),
-        section_heading(styles, "Declaration & Co-Author No Objection Certificate"),
+        Spacer(1, 10),
+        section_heading(styles, "Declaration & Collaborator No Objection Certificate"),
         info_card([
             Paragraph(
-                f"We, the undersigned authors, declare that the particulars stated above for "
+                f"We, the undersigned, declare that the particulars stated above for "
                 f"<b>{escape(FULL_TITLE)}</b> are true and that the deposited source code is original. "
-                f"The co-authors confirm they have no objection to <b>{escape(OWNER_NAME)}</b> being "
+                f"The collaborators confirm they have no objection to <b>{escape(OWNER_NAME)}</b> being "
                 "registered as the <b>sole owner and applicant</b> for this work.",
                 styles["body"],
             ),
@@ -833,16 +841,22 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             ("85.6%", "Best route speedup"),
         ]),
         Spacer(1, 7),
-        section_heading(styles, "Project Team", "6 Members"),
+        section_heading(styles, "Project Team", "1 Owner + 5 Collaborators"),
         card_table(
-            ["Roll", "Full Name", "Email", "Phone", "Address"],
+            ["Roll", "Full Name", "Role", "Email / Phone", "Address"],
             [
-                [r, n, e, p, f"{ZEAL_NAME}, Narhe, Pune 411041"]
+                [
+                    r,
+                    n,
+                    "Owner & Author" if r == PRIMARY_APPLICANT_ROLL else "Collaborator",
+                    f"{e}\n{p}",
+                    f"{ZEAL_NAME}, Narhe, Pune 411041",
+                ]
                 for r, n, e, p in AUTHORS_PRIVATE
             ],
-            [13 * mm, 39 * mm, 45 * mm, 21 * mm, 62 * mm],
+            [13 * mm, 36 * mm, 24 * mm, 47 * mm, 60 * mm],
             styles,
-            mono_cols={0, 3},
+            mono_cols={0},
             pad_y=3.4,
         ),
         Spacer(1, 7),
@@ -998,7 +1012,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             [
                 ["Source Repository", "https://github.com/SyntaXPixel/aven"],
                 ["Source Code Deposit", "aven_Source_Code_Deposit.pdf (Pages 1–10 & 36–45 of 45, unredacted)"],
-                ["Form XIV & Co-Author NOC", "aven_Form_XIV_Draft.pdf"],
+                ["Form XIV & Collaborator NOC", "aven_Form_XIV_Draft.pdf"],
                 ["Third-Party Notices", "NOTICE.md (Next.js, React, Tailwind CSS, TypeScript, NumPy, ReportLab, Google Fonts)"],
             ],
             [52 * mm, 128 * mm],

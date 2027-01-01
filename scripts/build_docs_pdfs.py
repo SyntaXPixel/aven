@@ -993,61 +993,63 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
     )
 
     story = [
-        # ---------------- PAGE 1: Clean Executive Front Cover ----------------
-        Spacer(1, 10),
-        info_card([
-            Paragraph(
-                f"<b>{escape(ZEAL_NAME.upper())}</b>",
-                ParagraphStyle("cv_inst", fontName="Helvetica-Bold", fontSize=9.0, leading=12.5, textColor=INK, alignment=1),
-            ),
-            Paragraph(
-                f"{escape(ZEAL_DEPT)}<br/>"
-                "<font size='7.1' color='#71717A'>Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041, Maharashtra, India</font>",
-                ParagraphStyle("cv_dept", fontName="Helvetica", fontSize=7.8, leading=11.5, textColor=MUTED, alignment=1),
-            ),
-        ], pad_x=12, pad_y=11, bg=SURFACE),
-
-        Spacer(1, 30),
-        Table(
-            [[make_cover_emblem()]],
-            colWidths=[CONTENT_W],
-            style=TableStyle([
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                ("TOPPADDING", (0, 0), (-1, -1), 0),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
-            ]),
+        # ---------------- PAGE 1: Official Minimal Cover Sheet ----------------
+        Spacer(1, 22),
+        Paragraph(
+            f"<b>{escape(ZEAL_NAME.upper())}</b>",
+            ParagraphStyle("cv_inst", fontName="Helvetica-Bold", fontSize=11.0, leading=15, textColor=INK, alignment=1),
         ),
         Paragraph(
+            escape(ZEAL_DEPT),
+            ParagraphStyle("cv_dept", fontName="Helvetica", fontSize=9.0, leading=13, textColor=MUTED, alignment=1, spaceAfter=10),
+        ),
+        Table(
+            [[""]],
+            colWidths=[CONTENT_W],
+            rowHeights=[1],
+            style=TableStyle([
+                ("LINEABOVE", (0, 0), (-1, 0), 0.75, BORDER),
+                ("TOPPADDING", (0, 0), (-1, -1), 0),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+            ]),
+        ),
+
+        Spacer(1, 52),
+        Paragraph(
             "PATENT LAW FOR ENGINEERS &amp; SCIENTISTS  ·  CIE-II, ACTIVITY 3",
-            ParagraphStyle("cv_ov", fontName="Helvetica-Bold", fontSize=7.2, leading=10, textColor=LIGHT, alignment=1, spaceAfter=6),
+            ParagraphStyle("cv_ov", fontName="Helvetica", fontSize=8.0, leading=11, textColor=MUTED, alignment=1, spaceAfter=12),
         ),
         Paragraph(
             TITLE,
-            ParagraphStyle("cv_title", fontName="Helvetica-Bold", fontSize=46, leading=50, textColor=INK, alignment=1, spaceAfter=6),
+            ParagraphStyle("cv_title", fontName="Helvetica-Bold", fontSize=40, leading=44, textColor=INK, alignment=1, spaceAfter=8),
         ),
         Paragraph(
-            "Emergency Traffic Corridor<br/>&amp; Transaction Locking Engine",
-            ParagraphStyle("cv_sub", fontName="Helvetica", fontSize=14.2, leading=19.5, textColor=MUTED, alignment=1, spaceAfter=15),
+            "Emergency Traffic Corridor &amp; Transaction Locking Engine",
+            ParagraphStyle("cv_sub", fontName="Helvetica", fontSize=12.5, leading=17, textColor=TEXT, alignment=1, spaceAfter=18),
         ),
         Table(
-            [[Paragraph(
-                f"<b>{escape(cover_pill)}</b>",
-                ParagraphStyle("cv_pill", fontName="Helvetica-Bold", fontSize=6.8, leading=9, textColor=WHITE, alignment=1),
-            )]],
-            colWidths=[116 * mm],
+            [[""]],
+            colWidths=[32 * mm],
             hAlign="CENTER",
+            rowHeights=[1],
             style=TableStyle([
-                ("BACKGROUND", (0, 0), (-1, -1), INK),
-                ("ROUNDEDCORNERS", [10, 10, 10, 10]),
-                ("TOPPADDING", (0, 0), (-1, -1), 5.5),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5.5),
-                ("LEFTPADDING", (0, 0), (-1, -1), 10),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ("LINEABOVE", (0, 0), (-1, 0), 1.1, INK),
+                ("TOPPADDING", (0, 0), (-1, -1), 0),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
             ]),
         ),
+        Spacer(1, 14),
+        Paragraph(
+            "Copyright Filing Dossier",
+            ParagraphStyle("cv_doc", fontName="Helvetica", fontSize=10.5, leading=14, textColor=MUTED, alignment=1, spaceAfter=5),
+        ),
+        Paragraph(
+            f"<b>Diary No. {escape(diary_no)}</b>  ·  {escape(filing_date)}" if diary_no else "2027",
+            ParagraphStyle("cv_ref", fontName="Helvetica", fontSize=9.2, leading=13, textColor=INK, alignment=1),
+        ),
 
-        Spacer(1, 30),
-        section_heading(styles, "Submitted By", "1 Owner + 5 Collaborators"),
+        Spacer(1, 58),
+        section_heading(styles, "Submitted By"),
         card_table(
             ["Roll", "Name", "Role"],
             cover_owner_rows,
@@ -1055,25 +1057,14 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             styles,
             mono_cols={0},
             bold_cols={1},
-            pad_y=5.8,
+            pad_y=6.5,
         ),
 
-        Spacer(1, 14),
-        kpi_cards(styles, [
-            (diary_no or "2027", "Diary number" if diary_no else "Year of filing"),
-            (filing_date or "Published", "Filing date" if filing_date else "Status (India)"),
-            (amount_short, "Statutory fee paid" if diary_no else "Statutory fee"),
-            (status or "Filed", "Payment status"),
-        ], val_size=11.0),
-        Spacer(1, 10),
-        info_card([
-            Paragraph(
-                "<b>Repository:</b> https://github.com/SyntaXPixel/aven &nbsp;&nbsp;·&nbsp;&nbsp; "
-                "<b>Copyright Office:</b> https://copyright.gov.in/ &nbsp;&nbsp;·&nbsp;&nbsp; "
-                f"<b>Date:</b> {TODAY}",
-                ParagraphStyle("cv_foot", fontName="Helvetica", fontSize=7.0, leading=10, textColor=MUTED, alignment=1),
-            ),
-        ], pad_x=10, pad_y=7.5, bg=SURFACE_ALT),
+        Spacer(1, 46),
+        Paragraph(
+            "Academic Year 2026–27  ·  Narhe, Pune 411041",
+            ParagraphStyle("cv_foot", fontName="Helvetica", fontSize=8.0, leading=11, textColor=LIGHT, alignment=1),
+        ),
 
         # ---------------- PAGE 2: Official Filing Record & Team ----------------
         PageBreak(),

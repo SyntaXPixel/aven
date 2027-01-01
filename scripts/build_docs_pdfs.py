@@ -101,6 +101,16 @@ def load_private_authors() -> list[tuple[str, str, str, str]]:
 
 AUTHORS_PRIVATE = load_private_authors()
 
+
+def load_filing_record() -> dict[str, str]:
+    local_file = ROOT / "scripts" / "filing_record.local.json"
+    if local_file.exists():
+        return json.loads(local_file.read_text(encoding="utf-8"))
+    return {}
+
+
+FILING = load_filing_record()
+
 BENCHMARKS = [
     ("Mt Sinai W to NYU Langone", "3.39 km · ambulance", 108.7, 6, 15.7, 0, 85.6),
     ("Times Sq to Union Sq", "1.71 km · fire", 16.6, 1, 8.4, 0, 49.4),
@@ -252,7 +262,10 @@ def section_heading(styles: dict[str, ParagraphStyle], title: str, right_meta: s
     return tbl
 
 
-def kpi_cards(styles: dict[str, ParagraphStyle], items: list[tuple[str, str]]) -> Table:
+def kpi_cards(styles: dict[str, ParagraphStyle], items: list[tuple[str, str]], val_size: float = 14.0) -> Table:
+    val_style = styles["kpi_val"] if val_size == 14.0 else ParagraphStyle(
+        f"kv_{val_size}", parent=styles["kpi_val"], fontSize=val_size, leading=val_size + 2.5,
+    )
     n = len(items)
     gap = 3 * mm
     card_w = (CONTENT_W - gap * (n - 1)) / n
@@ -265,7 +278,7 @@ def kpi_cards(styles: dict[str, ParagraphStyle], items: list[tuple[str, str]]) -
             row_top.append("")
             row_bot.append("")
         cols.append(card_w)
-        row_top.append(Paragraph(escape(val), styles["kpi_val"]))
+        row_top.append(Paragraph(escape(val), val_style))
         row_bot.append(Paragraph(escape(lbl), styles["kpi_lbl"]))
 
     tbl = Table([row_top, row_bot], colWidths=cols)
@@ -937,15 +950,35 @@ def make_cover_emblem() -> Drawing:
 
 
 # ---------------------------------------------------------------------------
-# 3. Student Submission Dossier PDF (dedicated formal front cover + 3 pages)
+# 3. Executive Student Submission Dossier PDF (4 pages + merged Annexures A/B)
 # ---------------------------------------------------------------------------
 def build_college_submission_dossier_pdf(ml: dict) -> None:
     out_path = DOCS / "aven_College_Submission_Dossier.pdf"
+    body_path = DOCS / "_aven_dossier_body.tmp.pdf"
     styles = make_styles()
+    diary_no = FILING.get("diaryNo", "")
+    filing_date = FILING.get("filingDate", "")
+    receipt_no = FILING.get("receiptNo", "")
+    request_no = FILING.get("requestNo", "")
+    tx_dt = FILING.get("transactionDateTime", "")
+    amount_full = FILING.get("amount", "")
+    amount_short = FILING.get("amountShort", "INR 500")
+    tx_id = FILING.get("transactionId", "")
+    cin_ref = FILING.get("cinRefNo", "")
+    eack_ref = FILING.get("eAckRefId", "")
+    bank_name = FILING.get("bankName", "")
+    status = FILING.get("status", "")
+    branch = FILING.get("branch", "")
+    reg_title = FILING.get("registeredTitle", FULL_TITLE)
+    receipt_pdf = Path(FILING.get("annexureReceiptPdf", ""))
+    eack_pdf = Path(FILING.get("annexureEAckPdf", ""))
+    has_annex = bool(receipt_pdf.is_file() and eack_pdf.is_file())
+    total_pages = 6 if has_annex else 4
+
     doc = SimpleDocTemplate(
-        str(out_path), pagesize=A4,
-        leftMargin=MARGIN, rightMargin=MARGIN, topMargin=16 * mm, bottomMargin=16 * mm,
-        title="Aven Copyright Submission", author="Ajinkya Ganesh Deore",
+        str(body_path), pagesize=A4,
+        leftMargin=MARGIN, rightMargin=MARGIN, topMargin=15.5 * mm, bottomMargin=15.5 * mm,
+        title="Aven Copyright Filing Dossier", author="Ajinkya Ganesh Deore",
     )
     m = ml["metrics"]
 
@@ -953,19 +986,24 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         [r, n, "Owner & Author" if r == PRIMARY_APPLICANT_ROLL else "Collaborator"]
         for r, n, _, _ in AUTHORS_PRIVATE
     ]
+    cover_pill = (
+        f"FILED  ·  DIARY NO. {diary_no}  ·  {filing_date}"
+        if diary_no
+        else "COPYRIGHT FILING DOSSIER  ·  LITERARY WORK (COMPUTER SOFTWARE)"
+    )
 
     story = [
-        # ---------------- PAGE 1: Dedicated Formal Front Cover ----------------
-        Spacer(1, 8),
+        # ---------------- PAGE 1: Clean Executive Front Cover ----------------
+        Spacer(1, 10),
         info_card([
             Paragraph(
                 f"<b>{escape(ZEAL_NAME.upper())}</b>",
-                ParagraphStyle("cv_inst", fontName="Helvetica-Bold", fontSize=9.2, leading=12.5, textColor=INK, alignment=1),
+                ParagraphStyle("cv_inst", fontName="Helvetica-Bold", fontSize=9.0, leading=12.5, textColor=INK, alignment=1),
             ),
             Paragraph(
                 f"{escape(ZEAL_DEPT)}<br/>"
-                "<font size='7.2' color='#71717A'>Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041, Maharashtra, India</font>",
-                ParagraphStyle("cv_dept", fontName="Helvetica", fontSize=8.0, leading=12, textColor=MUTED, alignment=1),
+                "<font size='7.1' color='#71717A'>Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041, Maharashtra, India</font>",
+                ParagraphStyle("cv_dept", fontName="Helvetica", fontSize=7.8, leading=11.5, textColor=MUTED, alignment=1),
             ),
         ], pad_x=12, pad_y=11, bg=SURFACE),
 
@@ -976,12 +1014,12 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             style=TableStyle([
                 ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                 ("TOPPADDING", (0, 0), (-1, -1), 0),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
             ]),
         ),
         Paragraph(
             "PATENT LAW FOR ENGINEERS &amp; SCIENTISTS  ·  CIE-II, ACTIVITY 3",
-            ParagraphStyle("cv_ov", fontName="Helvetica-Bold", fontSize=7.4, leading=10, textColor=LIGHT, alignment=1, spaceAfter=6),
+            ParagraphStyle("cv_ov", fontName="Helvetica-Bold", fontSize=7.2, leading=10, textColor=LIGHT, alignment=1, spaceAfter=6),
         ),
         Paragraph(
             TITLE,
@@ -989,11 +1027,11 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         ),
         Paragraph(
             "Emergency Traffic Corridor<br/>&amp; Transaction Locking Engine",
-            ParagraphStyle("cv_sub", fontName="Helvetica", fontSize=14.5, leading=20, textColor=MUTED, alignment=1, spaceAfter=14),
+            ParagraphStyle("cv_sub", fontName="Helvetica", fontSize=14.2, leading=19.5, textColor=MUTED, alignment=1, spaceAfter=15),
         ),
         Table(
             [[Paragraph(
-                "<b>COPYRIGHT FILING DOSSIER  ·  LITERARY WORK (COMPUTER SOFTWARE)</b>",
+                f"<b>{escape(cover_pill)}</b>",
                 ParagraphStyle("cv_pill", fontName="Helvetica-Bold", fontSize=6.8, leading=9, textColor=WHITE, alignment=1),
             )]],
             colWidths=[116 * mm],
@@ -1008,7 +1046,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             ]),
         ),
 
-        Spacer(1, 32),
+        Spacer(1, 30),
         section_heading(styles, "Submitted By", "1 Owner + 5 Collaborators"),
         card_table(
             ["Roll", "Name", "Role"],
@@ -1017,43 +1055,53 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             styles,
             mono_cols={0},
             bold_cols={1},
-            pad_y=6.0,
+            pad_y=5.8,
         ),
 
         Spacer(1, 14),
         kpi_cards(styles, [
-            ("2027", "Year of filing"),
-            ("Published", "Status (India)"),
-            ("2,884", "Core engine lines"),
-            ("97", "SignalMLP params"),
-        ]),
+            (diary_no or "2027", "Diary number" if diary_no else "Year of filing"),
+            (filing_date or "Published", "Filing date" if filing_date else "Status (India)"),
+            (amount_short, "Statutory fee paid" if diary_no else "Statutory fee"),
+            (status or "Filed", "Payment status"),
+        ], val_size=11.0),
         Spacer(1, 10),
         info_card([
             Paragraph(
                 "<b>Repository:</b> https://github.com/SyntaXPixel/aven &nbsp;&nbsp;·&nbsp;&nbsp; "
-                "<b>Portal:</b> https://copyright.gov.in/ &nbsp;&nbsp;·&nbsp;&nbsp; "
+                "<b>Copyright Office:</b> https://copyright.gov.in/ &nbsp;&nbsp;·&nbsp;&nbsp; "
                 f"<b>Date:</b> {TODAY}",
-                ParagraphStyle("cv_foot", fontName="Helvetica", fontSize=7.1, leading=10, textColor=MUTED, alignment=1),
+                ParagraphStyle("cv_foot", fontName="Helvetica", fontSize=7.0, leading=10, textColor=MUTED, alignment=1),
             ),
         ], pad_x=10, pad_y=7.5, bg=SURFACE_ALT),
 
-        # ---------------- PAGE 2: Team Details & Filing Record ----------------
+        # ---------------- PAGE 2: Official Filing Record & Team ----------------
         PageBreak(),
-        hero_card(
+        section_heading(styles, "Official Filing Record", "Government of India  ·  Copyright Office"),
+        card_table(
+            ["Field", "Official Entry"],
+            [
+                ["Official Diary No.", diary_no or "Pending"],
+                ["Form / Category", "Form-XIV  ·  Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
+                ["Registered Title", reg_title],
+                ["Receipt No. / Request No.", f"{receipt_no}  /  {request_no}" if receipt_no else "Pending"],
+                ["Filing Date & Time", tx_dt or filing_date or "Pending"],
+                ["Branch / Payment Status", f"{branch}  ·  {status}" if branch else status or "Pending"],
+                ["Fee Paid", f"{amount_full}  ·  Online" if amount_full else "INR 500"],
+                ["Transaction Id", tx_id or "Pending"],
+                ["CIN / Merchant Order Code", cin_ref or "Pending"],
+                ["E-Ack Reference Id", f"{eack_ref}  ·  {bank_name}" if eack_ref else "Pending"],
+                ["Applicant / Sole Owner", OWNER_NAME],
+                ["Institution", f"{ZEAL_NAME}, Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041"],
+                ["Publication Status", "Published — 2027, India (Publisher: Ajinkya Ganesh Deore)"],
+                ["Source Repository", "https://github.com/SyntaXPixel/aven"],
+            ],
+            [50 * mm, 130 * mm],
             styles,
-            f"{ZEAL_NAME}  ·  Dept. of AIML",
-            "Filing Record & Team",
-            FULL_TITLE,
-            "PATENT LAW CIE-II, ACTIVITY 3  ·  FORM XIV SUMMARY  ·  2027",
+            bold_cols={0},
+            pad_y=5.2,
         ),
-        Spacer(1, 8),
-        kpi_cards(styles, [
-            ("2,884", "Core engine lines"),
-            ("97", "SignalMLP params"),
-            ("1.223 s", "Test MAE (R² 0.950)"),
-            ("85.6%", "Best route speedup"),
-        ]),
-        Spacer(1, 9),
+        Spacer(1, 12),
         section_heading(styles, "Project Team", "1 Owner + 5 Collaborators"),
         card_table(
             ["Roll", "Full Name", "Role", "Email / Phone", "Address"],
@@ -1070,48 +1118,22 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             [13 * mm, 36 * mm, 24 * mm, 47 * mm, 60 * mm],
             styles,
             mono_cols={0},
-            pad_y=3.8,
+            pad_y=4.4,
         ),
-        Spacer(1, 9),
-        section_heading(styles, "Copyright Filing Record", "copyright.gov.in"),
+        Spacer(1, 12),
+        section_heading(styles, "Enclosed Documents & Annexures"),
         card_table(
-            ["Field", "Details"],
+            ["Annexure", "Document", "Reference"],
             [
-                ["Institution", f"{ZEAL_NAME}, Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041"],
-                ["Title of Work", FULL_TITLE],
-                ["Category", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
-                ["Applicant / Sole Owner", OWNER_NAME],
-                ["Source Repository", "github.com/SyntaXPixel/aven"],
-                ["Publication Status", "Published — 2027, India (Publisher: Ajinkya Ganesh Deore)"],
-                ["Official Diary Number", ""],
-                ["Date of Filing", ""],
-                ["Acknowledgement No.", ""],
-                ["Fee Receipt / Amount", ""],
+                ["A", "Official Payment Receipt (Government of India, Copyright Office)", f"Page 5  ·  Receipt {receipt_no}" if has_annex else "Separate PDF"],
+                ["B", "E-Acknowledgement Receipt (Payment Confirmation)", f"Page 6  ·  {eack_ref}" if has_annex else "Separate PDF"],
+                ["C", "Unredacted Core Source Code Deposit (First 10 & Last 10 pages)", "aven_Source_Code_Deposit.pdf"],
             ],
-            [46 * mm, 134 * mm],
+            [22 * mm, 96 * mm, 62 * mm],
             styles,
-            bold_cols={0},
-            pad_y=5.4,
+            mono_cols={0, 2},
+            pad_y=5.2,
         ),
-        Spacer(1, 9),
-        section_heading(styles, "Enclosed Documents"),
-        info_card([
-            Table(
-                [[
-                    Paragraph("[  ]  Filing Acknowledgement", styles["td"]),
-                    Paragraph("[  ]  Fee Receipt", styles["td"]),
-                    Paragraph("[  ]  Submitted Form XIV", styles["td"]),
-                    Paragraph("[  ]  Source Code Deposit", styles["td"]),
-                ]],
-                colWidths=[47 * mm, 32 * mm, 44 * mm, 47 * mm],
-                style=TableStyle([
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 2),
-                    ("TOPPADDING", (0, 0), (-1, -1), 0),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-                ]),
-            ),
-        ], pad_x=10, pad_y=9, bg=SURFACE),
 
         # ---------------- PAGE 3: Overview, Architecture & Core Modules ----------------
         PageBreak(),
@@ -1224,9 +1246,9 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         card_table(
             ["Item", "Reference"],
             [
+                ["Official Diary No.", diary_no or "Pending"],
                 ["Source Repository", "https://github.com/SyntaXPixel/aven"],
                 ["Source Code Deposit", "aven_Source_Code_Deposit.pdf (Pages 1–10 & 36–45 of 45, unredacted)"],
-                ["Form XIV & Collaborator NOC", "aven_Form_XIV_Draft.pdf"],
                 ["Third-Party Notices", "NOTICE.md (Next.js, React, Tailwind CSS, TypeScript, NumPy, ReportLab, Google Fonts)"],
             ],
             [52 * mm, 128 * mm],
@@ -1236,7 +1258,19 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         ),
     ]
 
-    doc.build(story, onFirstPage=make_chrome("Copyright Submission", 4), onLaterPages=make_chrome("Copyright Submission", 4))
+    doc.build(story, onFirstPage=make_chrome("Copyright Filing Dossier", total_pages), onLaterPages=make_chrome("Copyright Filing Dossier", total_pages))
+
+    if has_annex:
+        from pypdf import PdfWriter
+        writer = PdfWriter()
+        writer.append(str(body_path))
+        writer.append(str(receipt_pdf))
+        writer.append(str(eack_pdf))
+        with out_path.open("wb") as fh:
+            writer.write(fh)
+        body_path.unlink(missing_ok=True)
+    else:
+        body_path.replace(out_path)
 
 
 def main() -> None:

@@ -588,8 +588,8 @@ def build_form_xiv_draft_pdf() -> None:
             "Pre-Submission Checks Required",
             "(1) <b>Group size:</b> CIE-II guideline PDF specifies <i>3-4 students</i>; obtain written faculty/HoD "
             "approval for listing all 6 authors below.  "
-            "(2) <b>Missing email domain:</b> Member #5 (Divesh Ramesh Chawre) email is missing its domain "
-            "(e.g., @gmail.com) — confirm exact email before filing.  "
+            "(2) <b>Address:</b> Fill each author's residential postal address (with PIN code) and confirm the "
+            "communication address for notices.  "
             "(3) <b>Name check:</b> Confirm spelling of Member #1 (<i>Shivasai</i> vs <i>Shiavasai</i>) against ID.  "
             "(4) <b>Publication status:</b> Public GitHub push at <i>github.com/SyntaXPixel/aven</i> may count as "
             "publication — confirm status with faculty before filing.",
@@ -640,8 +640,7 @@ def build_form_xiv_draft_pdf() -> None:
         ),
         Spacer(1, 3),
         Paragraph(
-            "* Confirm official ID spelling of Member #1 before printing. Member #5 email omitted domain — "
-            "fill verified address before printing or submitting online.",
+            "* Confirm official ID spelling of Member #1 before printing or submitting online.",
             styles["muted"],
         ),
         Spacer(1, 6),
@@ -755,7 +754,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             mono_cols={0, 2, 4},
         ),
         Paragraph(
-            "* Confirm exact legal ID spelling of Member #1 and complete Member #5 email domain before final submission. "
+            "* Confirm exact legal ID spelling of Member #1 before final submission. "
             "Institute note: CIE-II guideline PDF specifies 3-4 students per group — obtain written faculty/HoD approval for 6 students.",
             styles["muted"],
         ),

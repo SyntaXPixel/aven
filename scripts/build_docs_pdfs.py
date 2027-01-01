@@ -973,7 +973,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
     receipt_pdf = Path(FILING.get("annexureReceiptPdf", ""))
     eack_pdf = Path(FILING.get("annexureEAckPdf", ""))
     has_annex = bool(receipt_pdf.is_file() and eack_pdf.is_file())
-    total_pages = 6 if has_annex else 4
+    total_pages = 7 if has_annex else 5
 
     doc = SimpleDocTemplate(
         str(body_path), pagesize=A4,
@@ -1116,9 +1116,10 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         card_table(
             ["Annexure", "Document", "Reference"],
             [
-                ["A", "Official Payment Receipt (Government of India, Copyright Office)", f"Page 5  ·  Receipt {receipt_no}" if has_annex else "Separate PDF"],
-                ["B", "E-Acknowledgement Receipt (Payment Confirmation)", f"Page 6  ·  {eack_ref}" if has_annex else "Separate PDF"],
-                ["C", "Unredacted Core Source Code Deposit (First 10 & Last 10 pages)", "aven_Source_Code_Deposit.pdf"],
+                ["A", "Signature Sheet (Owner & Collaborators)", "Page 5  ·  All 6 members"],
+                ["B", "Official Payment Receipt (Government of India, Copyright Office)", f"Page 6  ·  Receipt {receipt_no}" if has_annex else "Separate PDF"],
+                ["C", "E-Acknowledgement Receipt (Payment Confirmation)", f"Page 7  ·  {eack_ref}" if has_annex else "Separate PDF"],
+                ["D", "Unredacted Core Source Code Deposit (First 10 & Last 10 pages)", "aven_Source_Code_Deposit.pdf"],
             ],
             [22 * mm, 96 * mm, 62 * mm],
             styles,
@@ -1246,6 +1247,43 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
             styles,
             bold_cols={0},
             pad_y=6.0,
+        ),
+
+        # ---------------- PAGE 5: Clean Signature Sheet ----------------
+        PageBreak(),
+        section_heading(
+            styles,
+            "Signatures",
+            f"Diary No. {diary_no}" if diary_no else "",
+        ),
+        Spacer(1, 6),
+        Table(
+            [
+                [
+                    Paragraph(
+                        f"<b>{escape(AUTHORS_PRIVATE[i][1])}</b><br/>"
+                        f"<font size='7.0' color='#52525B'>{AUTHORS_PRIVATE[i][0]}  ·  "
+                        f"{'Owner &amp; Author' if AUTHORS_PRIVATE[i][0] == PRIMARY_APPLICANT_ROLL else 'Collaborator'}</font><br/><br/><br/><br/><br/>"
+                        "<font size='6.9' color='#71717A'>Signature: _____________________   Date: ___/___/2027</font>",
+                        styles["td"],
+                    )
+                    for i in (row_start, row_start + 1)
+                ]
+                for row_start in (0, 2, 4)
+            ],
+            colWidths=[90 * mm, 90 * mm],
+            rowHeights=[42 * mm, 42 * mm, 42 * mm],
+            style=TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), WHITE),
+                ("BOX", (0, 0), (-1, -1), 0.65, BORDER),
+                ("INNERGRID", (0, 0), (-1, -1), 0.55, BORDER_SOFT),
+                ("ROUNDEDCORNERS", [8, 8, 8, 8]),
+                ("LEFTPADDING", (0, 0), (-1, -1), 12),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+                ("TOPPADDING", (0, 0), (-1, -1), 12),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]),
         ),
     ]
 

@@ -62,6 +62,10 @@ CORE_SOURCE_FILES = [
 TITLE = "Aven"
 SUBTITLE = "Emergency Traffic Corridor & Transaction Locking Engine"
 FULL_TITLE = "Aven — Emergency Traffic Corridor & Transaction Locking Engine"
+ZEAL_NAME = "Zeal College of Engineering & Research, Pune"
+ZEAL_DEPT = "Department of Artificial Intelligence & Machine Learning"
+ZEAL_ADDRESS = "Zeal College of Engineering & Research, Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041"
+PRIMARY_APPLICANT_ROLL = "TA30"
 COPYRIGHT = "Copyright (c) 2026-2027 Aven Authors"
 TODAY = date.today().strftime("%d %B %Y")
 MARGIN = 15 * mm
@@ -541,6 +545,7 @@ def build_source_deposit_pdf() -> tuple[int, int, int]:
     y -= 4 * mm
     rows_meta = [
         ("Title", FULL_TITLE),
+        ("Institution", f"{ZEAL_NAME} (Dept. of AIML)"),
         ("Category", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"),
         ("Format", mode_desc),
         ("Scope", "Core headless engine and ML trainer (no redactions)"),
@@ -697,25 +702,25 @@ def build_form_xiv_draft_pdf() -> None:
     story = [
         hero_card(
             styles,
-            "India Copyright Office  ·  Literary Work (Computer Software)",
+            f"{ZEAL_NAME}  ·  Dept. of AIML",
             "Form XIV",
             FULL_TITLE,
-            "STATEMENT OF PARTICULARS  ·  FURTHER PARTICULARS  ·  CO-AUTHOR NOC",
+            "INDIA COPYRIGHT OFFICE  ·  STATEMENT OF PARTICULARS  ·  CO-AUTHOR NOC",
         ),
         Spacer(1, 10),
         section_heading(styles, "Statement of Particulars", "Copyright Rules, 2013"),
         card_table(
             ["Item", "Field", "Entry"],
             [
-                ["1", "Applicant", ""],
-                ["2", "Nature of Interest", "Author / Joint Owner"],
+                ["1", "Applicant", "Ajinkya Ganesh Deore (TA30)"],
+                ["2", "Nature of Interest", "Author / Joint Owner (filing on behalf of all 6 authors)"],
                 ["3", "Class of Work", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
                 ["4", "Title of Work", FULL_TITLE],
                 ["5", "Language", "TypeScript, Python"],
                 ["6", "Authors", "6 joint authors listed on Page 2 (Nationality: Indian)"],
                 ["7", "Publication Status", "[  ] Unpublished        [  ] Published — 2027, India"],
-                ["8", "Publisher", ""],
-                ["9", "Owners / Assignees", "Same as Authors (or as declared in attached NOC)"],
+                ["8", "Institution", f"{ZEAL_NAME}, Narhe, Pune 411041"],
+                ["9", "Owners / Assignees", "Joint Authors (covered by attached Co-Author NOC)"],
                 ["10", "Deposit Attached", "aven_Source_Code_Deposit.pdf (Pages 1–10 & 36–45 unredacted)"],
             ],
             [14 * mm, 38 * mm, 128 * mm],
@@ -742,12 +747,15 @@ def build_form_xiv_draft_pdf() -> None:
         PageBreak(),
         section_heading(styles, "Joint Authors", "Nationality: Indian"),
         card_table(
-            ["Roll", "Full Name", "Email", "Phone", "Residential Address"],
-            [[r, n, e, p, ""] for r, n, e, p in AUTHORS_PRIVATE],
-            [15 * mm, 44 * mm, 49 * mm, 24 * mm, 48 * mm],
+            ["Roll", "Full Name", "Email", "Phone", "Address"],
+            [
+                [r, n, e, p, "" if r == PRIMARY_APPLICANT_ROLL else ZEAL_ADDRESS]
+                for r, n, e, p in AUTHORS_PRIVATE
+            ],
+            [13 * mm, 39 * mm, 46 * mm, 22 * mm, 60 * mm],
             styles,
             mono_cols={0, 3},
-            pad_y=8.5,
+            pad_y=7.2,
         ),
         Spacer(1, 12),
         section_heading(styles, "Declaration & Co-Author No Objection Certificate"),
@@ -810,35 +818,40 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
         # ---------------- PAGE 1: Cover, Team & Filing Record ----------------
         hero_card(
             styles,
-            "ZCOER Pune  ·  Dept. of AIML  ·  Patent Law CIE-II, Activity 3",
+            f"{ZEAL_NAME}  ·  Dept. of AIML",
             TITLE,
             SUBTITLE,
-            "COPYRIGHT SUBMISSION  ·  LITERARY WORK (COMPUTER SOFTWARE)  ·  2027",
+            "PATENT LAW CIE-II, ACTIVITY 3  ·  COPYRIGHT SUBMISSION  ·  2027",
         ),
-        Spacer(1, 9),
+        Spacer(1, 6),
         kpi_cards(styles, [
             ("2,884", "Core engine lines"),
             ("97", "SignalMLP params"),
             ("1.223 s", "Test MAE (R² 0.950)"),
             ("85.6%", "Best route speedup"),
         ]),
-        Spacer(1, 12),
+        Spacer(1, 7),
         section_heading(styles, "Project Team", "6 Members"),
         card_table(
-            ["Roll", "Full Name", "Email", "Phone"],
-            [list(r) for r in AUTHORS_PRIVATE],
-            [18 * mm, 55 * mm, 75 * mm, 32 * mm],
+            ["Roll", "Full Name", "Email", "Phone", "Address"],
+            [
+                [r, n, e, p, "" if r == PRIMARY_APPLICANT_ROLL else f"{ZEAL_NAME}, Narhe, Pune 411041"]
+                for r, n, e, p in AUTHORS_PRIVATE
+            ],
+            [13 * mm, 39 * mm, 45 * mm, 21 * mm, 62 * mm],
             styles,
             mono_cols={0, 3},
-            pad_y=6.5,
+            pad_y=3.8,
         ),
-        Spacer(1, 12),
+        Spacer(1, 7),
         section_heading(styles, "Copyright Filing Record", "copyright.gov.in"),
         card_table(
             ["Field", "Details"],
             [
+                ["Institution", f"{ZEAL_NAME}, Survey No. 39, Narhe-Dhayari Rd, Narhe, Pune 411041"],
                 ["Title of Work", FULL_TITLE],
                 ["Category", "Literary Work — Computer Software (Section 2(o), Copyright Act, 1957)"],
+                ["Applicant", "Ajinkya Ganesh Deore (TA30)"],
                 ["Source Repository", "github.com/SyntaXPixel/aven"],
                 ["Official Diary Number", ""],
                 ["Date of Filing", ""],
@@ -846,12 +859,12 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
                 ["Fee Receipt / Amount", ""],
                 ["Publication Status", "[  ] Unpublished        [  ] Published"],
             ],
-            [48 * mm, 132 * mm],
+            [46 * mm, 134 * mm],
             styles,
             bold_cols={0},
-            pad_y=7.6,
+            pad_y=4.5,
         ),
-        Spacer(1, 10),
+        Spacer(1, 7),
         section_heading(styles, "Enclosed Documents"),
         info_card([
             Table(
@@ -869,7 +882,7 @@ def build_college_submission_dossier_pdf(ml: dict) -> None:
                     ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
                 ]),
             ),
-        ], pad_x=10, pad_y=10, bg=SURFACE),
+        ], pad_x=10, pad_y=8, bg=SURFACE),
 
         # ---------------- PAGE 2: Overview, Architecture & Core Modules ----------------
         PageBreak(),
